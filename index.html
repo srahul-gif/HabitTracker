@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Habit Tracker</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#262626;--panel:#2b2b2b;--line:#3d3d3d;--txt:#e6e6e6;--mut:#9a9a9a;--hd:#33363a;--cell:#2b2b2b;--ok:#4f7d5a;--okb:#6fae7c;--g:#6fcf7f;--y:#e8c04a;--r:#d85a4a;--rate:#1f2d44;--track:#e9e9e9}
+body.light{--bg:#f0f0ee;--panel:#fff;--line:#d6d6d2;--txt:#222;--mut:#6b6b6b;--hd:#e6e8ea;--cell:#fafaf8;--rate:#dbe6f6;--track:#d5d5d0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:13px/1.35 -apple-system,"SF Pro Text","Segoe UI",sans-serif;padding:18px 20px}
+h1{margin:0;font-size:30px}h1 small{font-size:15px;color:var(--g);font-weight:500}.sub{color:var(--mut)}
+header{display:flex;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:16px}
+header .sp{flex:1}.quote{flex:2;text-align:center;font-style:italic;color:var(--mut)}
+button,select{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer}
+button.pri{background:#8fb4f5;color:#102040;border-color:#8fb4f5}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.panel h2{margin:0 0 12px;font-size:13px;color:var(--mut);letter-spacing:.04em;text-transform:uppercase}
+.top{display:grid;grid-template-columns:1fr 200px 3fr;gap:14px;margin-bottom:14px}
+.rank{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ranks{max-height:230px;overflow:auto}
+.g{color:var(--g)}.y{color:var(--y)}.r{color:var(--r)}
+.donut{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut .big{font-size:26px;font-weight:700}svg text{fill:var(--mut);font-size:11px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:1150px;table-layout:fixed}
+td,th{border:1px solid var(--line);padding:0;text-align:center;height:30px;font-weight:400}
+.rt td{background:var(--rate);cursor:pointer;user-select:none}.rt td.lab{background:var(--panel);color:var(--mut);text-align:right;padding-right:10px;cursor:default}
+.rt td.n{background:var(--cell)}.rt td.av{background:var(--panel);cursor:default;font-weight:700}
+.rt{margin-bottom:14px}
+thead th{background:var(--hd);color:var(--mut);font-size:12px}
+.wk{font-size:11px;font-weight:700;letter-spacing:.04em}
+.c td.d{cursor:pointer;background:var(--cell)}.c td.d.on{background:var(--cell)}
+.c td.d.on::after{content:"✓";display:inline-block;width:22px;height:22px;line-height:22px;border-radius:5px;background:var(--ok);color:#fff;border:1px solid var(--okb)}
+.c td.d:hover{background:var(--hd)}
+.c td.wb,.c th.wb{border-left:2px solid var(--mut)}
+.hn{text-align:left;padding:0 8px;background:var(--cell)}
+input.i{width:100%;background:transparent;border:0;color:var(--txt);font:inherit;padding:6px 8px;outline:0}
+input.i:focus{background:var(--hd)}input.nm{font-weight:600;font-size:14px}input.gl{text-align:center}
+.num{position:relative;background:var(--hd);color:var(--mut)}.num b{font-weight:400}
+.num button{display:none;position:absolute;inset:0;border:0;background:var(--r);color:#fff;padding:0;border-radius:0}.num:hover button{display:block}.num:hover b{visibility:hidden}
+.bar{height:6px;background:var(--track);border-radius:3px;margin:0 8px;overflow:hidden}.bar i{display:block;height:100%}
+.today{color:var(--r);font-weight:700}.mut{color:var(--mut)}
+tfoot td{background:var(--hd);color:var(--mut)}
+.wbk{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:6px}
+.wc{border:1px solid var(--line);border-radius:10px;padding:14px 16px}.wc h3{margin:0 0 10px;font-size:12px;color:var(--mut)}
+.wc div.row{display:flex;justify-content:space-between;margin:4px 0}.wc b{font-weight:700}.wc .bar{margin:10px 0 0;height:5px}
+@media(max-width:1100px){.top{grid-template-columns:1fr}.wbk{grid-template-columns:repeat(2,1fr)}}
+</style></head><body>
+<header>
+ <div><h1>Habit Tracker <small>Local</small></h1><div class="sub">Build better habits, day by day.</div></div>
+ <div class="quote">“We are what we repeatedly do. Excellence, then, is not an act, but a habit.”<br>– Aristotle</div>
+ <button id="theme" title="Toggle theme">☀︎</button>
+ <select id="mon"></select><select id="yr"></select>
+ <button class="pri" id="ref">Refresh</button>
+</header>
+<div class="top">
+ <div class="panel"><h2>Top performance</h2><div class="ranks" id="rank"></div></div>
+ <div class="panel donut"><h2>Today</h2><svg width="130" height="130" viewBox="0 0 130 130"><circle cx="65" cy="65" r="52" fill="none" stroke="var(--line)" stroke-width="12"/><circle id="arc" cx="65" cy="65" r="52" fill="none" stroke="var(--g)" stroke-width="12" stroke-linecap="round" transform="rotate(-90 65 65)" stroke-dasharray="0 999"/></svg><div class="big" id="dpct"></div><div class="mut" id="dcnt"></div></div>
+ <div class="panel"><h2>Monthly dynamics</h2><svg id="chart" width="100%" viewBox="0 0 900 250" preserveAspectRatio="none" style="height:230px"></svg></div>
+</div>
+<div class="scroll"><table class="rt" id="rt"></table>
+<table class="c" id="tbl"></table></div>
+<div class="panel" style="margin-top:14px"><h2>Weekly breakdown</h2><div class="wbk" id="wbk"></div></div>
+<script>
+const MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const WC=["#5fa86f","#5b8def","#e08a3c","#5fa86f","#e08a3c"],WD="SMTWTFS";
+const $=id=>document.getElementById(id), now=new Date();
+let y=now.getFullYear(), m=now.getMonth(), H=[], E=new Set(), R={energy:{},motivation:{}};
+const dim=()=>new Date(y,m+1,0).getDate();
+const cls=p=>p>=80?"g":p>=40?"y":"r", col=p=>p>=80?"var(--g)":p>=40?"var(--y)":"var(--r)";
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const iso=d=>`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+async function api(method,url,body){const r=await fetch(url,{method,headers:{"Content-Type":"application/json"},body:body&&JSON.stringify(body)});return r.json()}
+async function load(){const d=await api("GET",`/api/month?y=${y}&m=${m+1}`);H=d.habits;E=new Set(d.entries.map(e=>e[0]+"-"+e[1]));
+ R={energy:{},motivation:{}};for(const k in d.ratings)for(const day in d.ratings[k])R[k][+day]=d.ratings[k][day];render()}
+const done=h=>{let n=0;for(let d=1;d<=dim();d++)if(E.has(h.id+"-"+d))n++;return n};
+const dayCount=d=>H.filter(h=>E.has(h.id+"-"+d)).length;
+const isCur=()=>y==now.getFullYear()&&m==now.getMonth();
+function weeks(){const N=dim(),w=[];for(let s=1;s<=N;s+=7)w.push([s,Math.min(s+6,N)]);return w}
+function render(){const N=dim(),W=weeks(),T=H.length;
+ // top performance
+ const rk=H.map(h=>({n:h.name||"(unnamed)",p:Math.min(100,Math.round(done(h)/h.goal*100))})).sort((a,b)=>b.p-a.p);
+ $("rank").innerHTML=rk.map((r,i)=>`<div class="rank"><span>${i+1}. ${esc(r.n)}</span><b class="${cls(r.p)}">${r.p}%</b></div>`).join("")||'<span class="mut">No habits yet</span>';
+ // today donut
+ const td=now.getDate(),tm=new Date(now.getFullYear(),now.getMonth(),td);
+ let dn=0;
+ if(isCur())dn=dayCount(td);else if(T){const k=`${now.getFullYear()}-${now.getMonth()}`;dn=window._today&&window._today.k==k?window._today.n:0}
+ if(isCur())window._today={k:`${y}-${m}`,n:dn};
+ const tp=T?Math.round(dn/T*100):0;
+ $("arc").setAttribute("stroke-dasharray",`${tp/100*326.7} 999`);$("dpct").textContent=tp+"%";$("dcnt").textContent=`${dn}/${T} habits`;
+ // chart
+ const last=isCur()?td:(new Date(y,m,1)>now?0:N),pts=[];
+ for(let d=1;d<=last;d++)pts.push([d,T?dayCount(d)/T*100:0]);
+ const X=d=>50+(d-1)*(830/Math.max(N-1,1)),Y=p=>20+(100-p)*2;
+ let s=[0,25,50,75,100].map(v=>`<line x1="50" x2="880" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="42" y="${Y(v)+4}" text-anchor="end">${v}%</text>`).join("");
+ if(pts.length){const l=pts.map(p=>X(p[0])+","+Y(p[1])).join(" ");
+  s+=`<defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f9a5f" stop-opacity=".5"/><stop offset="1" stop-color="#4f9a5f" stop-opacity=".03"/></linearGradient></defs>
+  <polygon points="${X(1)},${Y(0)} ${l} ${X(pts.at(-1)[0])},${Y(0)}" fill="url(#gr)"/><polyline points="${l}" fill="none" stroke="#4f9a5f" stroke-width="2.5" vector-effect="non-scaling-stroke"/>`;
+  s+=pts.map(p=>`<ellipse cx="${X(p[0])}" cy="${Y(p[1])}" rx="4" ry="4.6" fill="#e9f5ec" stroke="#4f9a5f" stroke-width="1.5"><title>Day ${p[0]}: ${Math.round(p[1])}%</title></ellipse>`).join("")}
+ for(let d=1;d<=N;d+=N>28?3:2)s+=`<text x="${X(d)}" y="245" text-anchor="middle">${d}</text>`;
+ $("chart").innerHTML=s;
+ // rating table
+ const cg=`<colgroup><col style="width:34px"><col style="width:190px"><col style="width:52px">${"<col>".repeat(N)}<col style="width:52px"><col style="width:52px"><col style="width:84px"><col style="width:52px"></colgroup>`;
+ const rrow=(k,l)=>{const v=R[k],a=Object.values(v),av=a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+  let c=`<tr><td class="lab" colspan="3">${l}</td>`;for(let d=1;d<=N;d++)c+=v[d]?`<td data-k="${k}" data-d="${d}">${v[d]}</td>`:`<td class="n" data-k="${k}" data-d="${d}"><span class="mut">-</span></td>`;
+  return c+`<td class="av" colspan="2">${a.length?av.toFixed(1):"-"}</td><td colspan="2" style="padding:0 8px"><div class="bar" style="margin:0"><i style="width:${av/5*100}%;background:var(--y)"></i></div></td></tr>`};
+ $("rt").innerHTML=cg+rrow("energy","Energy")+rrow("motivation","Motivation");
+ // habit table
+ let h1=`<tr><th colspan="3"></th>`;W.forEach((w,i)=>h1+=`<th class="wk wb" colspan="${w[1]-w[0]+1}" style="color:${WC[i]}">WEEK ${i+1}</th>`);
+ h1+=`<th colspan="4"></th></tr><tr><th>#</th><th>Habit name</th><th>Goal</th>`;
+ const wstart=new Set(W.map(w=>w[0]));
+ for(let d=1;d<=N;d++){const t=isCur()&&d==td;h1+=`<th class="${wstart.has(d)?"wb":""} ${t?"today":""}">${d}<br><span style="font-size:10px">${WD[new Date(y,m,d).getDay()]}</span></th>`}
+ h1+=`<th>Done</th><th>Left</th><th>Progress</th><th>%</th></tr>`;
+ let b="";H.forEach((h,i)=>{const dn=done(h),p=Math.min(100,Math.round(dn/h.goal*100));
+  b+=`<tr><td class="num"><b>${i+1}</b><button data-del="${h.id}" title="Delete habit">×</button></td><td class="hn"><input class="i nm" data-nm="${h.id}" value="${esc(h.name)}" placeholder="Habit name"></td><td><input class="i gl" type="number" min="1" max="31" data-gl="${h.id}" value="${h.goal}"></td>`;
+  for(let d=1;d<=N;d++)b+=`<td class="d ${E.has(h.id+"-"+d)?"on":""} ${wstart.has(d)?"wb":""}" data-h="${h.id}" data-d="${d}"></td>`;
+  b+=`<td>${dn}</td><td class="mut">${Math.max(0,h.goal-dn)}</td><td><div class="bar"><i style="width:${p}%;background:${col(p)}"></i></div></td><td><b>${p}%</b></td></tr>`});
+ let f=`<tr><td colspan="3" style="text-align:left;padding-left:8px"><button id="add" style="padding:3px 10px">+ Add habit</button></td>`;
+ for(let d=1;d<=N;d++)f+=`<td>${dayCount(d)}</td>`;
+ $("tbl").innerHTML=cg+`<thead>${h1}</thead><tbody>${b}</tbody><tfoot>${f}<td colspan="4"></td></tr><tr><td colspan="${N+7}" class="mut" style="text-align:right;padding-right:10px;height:22px">Daily total = habits completed that day</td></tr></tfoot>`;
+ // weekly
+ $("wbk").innerHTML=W.map((w,i)=>{const n=w[1]-w[0]+1,tot=T*n;let c=0;for(let d=w[0];d<=w[1];d++)c+=dayCount(d);const p=tot?Math.round(c/tot*100):0;
+  return `<div class="wc"><h3>WEEK ${i+1} <span class="mut" style="font-weight:400">(${w[0]}–${w[1]})</span></h3><div class="row"><span>Completed:</span><b>${c} / ${tot}</b></div><div class="row"><span>Left:</span><span class="mut">${tot-c}</span></div><div class="row"><span>Success Rate:</span><b>${p}%</b></div><div class="bar"><i style="width:${p}%;background:${col(p)}"></i></div></div>`}).join("")}
+// events
+document.addEventListener("click",async e=>{const t=e.target;
+ if(t.dataset.h){const k=t.dataset.h+"-"+t.dataset.d;E.has(k)?E.delete(k):E.add(k);render();await api("POST","/api/toggle",{habit_id:+t.dataset.h,day:iso(+t.dataset.d)})}
+ const rc=t.closest("[data-k]");if(rc){const k=rc.dataset.k,d=+rc.dataset.d,v=R[k][d]||0,nv=v>=5?null:v+1;
+  nv?R[k][d]=nv:delete R[k][d];render();await api("POST","/api/rating",{kind:k,day:iso(d),value:nv})}
+ if(t.id=="add"){await api("POST","/api/habits",{name:"",goal:20});load()}
+ if(t.dataset.del&&confirm("Delete this habit and all its history?")){await api("DELETE","/api/habits/"+t.dataset.del);load()}
+});
+document.addEventListener("change",async e=>{const t=e.target;
+ if(t.dataset.nm){await api("PUT","/api/habits/"+t.dataset.nm,{name:t.value});load()}
+ if(t.dataset.gl){await api("PUT","/api/habits/"+t.dataset.gl,{goal:t.value});load()}});
+$("mon").innerHTML=MN.map((n,i)=>`<option value="${i}">${n}</option>`).join("");
+for(let i=now.getFullYear()-5;i<=now.getFullYear()+5;i++)$("yr").innerHTML+=`<option>${i}</option>`;
+$("mon").value=m;$("yr").value=y;
+$("mon").onchange=()=>{m=+$("mon").value;load()};$("yr").onchange=()=>{y=+$("yr").value;load()};$("ref").onclick=()=>load();
+const th=localStorage.getItem("theme");if(th=="light")document.body.classList.add("light");
+$("theme").onclick=()=>{document.body.classList.toggle("light");localStorage.setItem("theme",document.body.classList.contains("light")?"light":"dark")};
+load();
+</script></body></html>
